@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>光影之間｜印象派 VR 虛擬畫廊</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#101820;font-family:system-ui,'Microsoft JhengHei',sans-serif;color:#fff}canvas{display:block}#hud{position:absolute;left:18px;top:18px;background:#10202bd9;border:1px solid #ffffff33;border-radius:14px;padding:15px 19px;max-width:340px;pointer-events:none;line-height:1.7}#hud strong{font-size:20px;letter-spacing:2px}#hud small{color:#d8d4c7}#start{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);border:1px solid #e7d5ad;background:#162b35ee;color:white;padding:12px 24px;border-radius:30px;cursor:pointer;font-size:15px}#hint{position:absolute;right:18px;bottom:18px;font-size:12px;color:#e5e2d8;background:#12232cb8;padding:10px;border-radius:8px}body.vr #hud,body.vr #start,body.vr #hint{display:none}@media(max-width:600px){#hud{font-size:12px;max-width:260px}#hud strong{font-size:16px}#hint{display:none}}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script></head><body><div id="hud"><strong>光影之間</strong><div>印象派與後印象派｜十件經典作品</div><small>電腦：點擊「開始漫遊」，W A S D 移動，滑鼠轉向，Esc 解除滑鼠。<br>Quest 3：按「ENTER VR」，右搖桿轉向；右手扳機點選畫作放大介紹；左手控制器功能已停用。</small></div><button id="start">開始漫遊 · 點擊鎖定滑鼠</button><div id="hint">作品圖檔：paints/　｜　WebXR 需 HTTPS</div><script type="module">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寂靜下的鹿特丹｜林春源 VR 虛擬畫廊</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#101820;font-family:system-ui,'Microsoft JhengHei',sans-serif;color:#fff}canvas{display:block}#hud{position:absolute;left:18px;top:18px;background:#10202bd9;border:1px solid #ffffff33;border-radius:14px;padding:15px 19px;max-width:340px;pointer-events:none;line-height:1.7}#hud strong{font-size:20px;letter-spacing:2px}#hud small{color:#d8d4c7}#start{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);border:1px solid #e7d5ad;background:#162b35ee;color:white;padding:12px 24px;border-radius:30px;cursor:pointer;font-size:15px}#hint{position:absolute;right:18px;bottom:18px;font-size:12px;color:#e5e2d8;background:#12232cb8;padding:10px;border-radius:8px}body.vr #hud,body.vr #start,body.vr #hint{display:none}@media(max-width:600px){#hud{font-size:12px;max-width:260px}#hud strong{font-size:16px}#hint{display:none}}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script></head><body><div id="hud"><strong>寂靜下的鹿特丹</strong><div>林春源老師｜十件經典作品</div><small>電腦：點擊「開始漫遊」，W A S D 移動，滑鼠轉向，Esc 解除滑鼠。<br>Quest 3：按「ENTER VR」，右搖桿轉向；右手扳機點選畫作放大介紹；左手控制器功能已停用。</small></div><button id="start">開始漫遊 · 點擊鎖定滑鼠</button><div id="hint">作品圖檔：paints/　｜　WebXR 需 HTTPS</div><script type="module">
 import * as THREE from 'three';
 import {VRButton} from 'three/addons/webxr/VRButton.js';
 const exhibits=[
@@ -8,8 +8,7 @@ const exhibits=[
 {file:'paint004.jpg',name:'燦爛的日子 Brilliant days',artist:'林春源',year:'2004'},
 {file:'paint005.jpg',name:'月光下的影子 Moonlight Shadow',artist:'林春源',year:'2004'},
 {file:'paint006.jpg',name:'陰天下的電線杆 The electric pole in a cloudy day',artist:'林春源',year:'2005'},
-{file:'paint007.jpg',name:'月光交響曲Moon Light
-',artist:'林春源',year:'約 2006 年代'},
+{file:'paint007.jpg',name:'月光交響曲 Moon Light',artist:'林春源',year:'約 2006 年代'},
 {file:'paint008.jpg',name:'花園咖啡屋 Garden coffee shop',artist:'林春源',year:'2006'},
 {file:'paint009.jpg',name:'羅特-17美術館 Rotter-17 Museum',artist:'林春源',year:'2007'},
 {file:'paint010.jpg',name:'月下情侶 Lovers and the moon',artist:'林春源',year:'2008'}];
@@ -73,8 +72,7 @@ for(const x of [-11,-6,-1,4,9]){const lamp=new THREE.PointLight(0xfff5e4,2.2,6);
 const start=document.getElementById('start');start.onclick=()=>renderer.domElement.requestPointerLock?.();renderer.domElement.addEventListener('click',()=>{if(!renderer.xr.isPresenting)renderer.domElement.requestPointerLock?.()});let yaw=0,pitch=0;document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==renderer.domElement||renderer.xr.isPresenting)return;yaw-=e.movementX*.0023;pitch=Math.max(-1.25,Math.min(1.25,pitch-e.movementY*.0023));rig.rotation.y=yaw;camera.rotation.x=pitch});const keys={};addEventListener('keydown',e=>{keys[e.code]=true});addEventListener('keyup',e=>{keys[e.code]=false});
 // 作品介紹採用 3D 面板，Quest VR 與電腦皆可閱讀。
 const descriptions=[
-'家中小狗等待主人回家的視野。城鎮中所有的建築，街道、路樹 
-都是滿滿的愛，因為未來主人會從遠處出現回到牠身邊。',
+'家中小狗等待主人回家的視野。城鎮中所有的建築，街道、路樹都是滿滿的愛，因為未來主人會從遠處出現回到牠身邊。',
 '這是一福典型林春源式的超現實主義畫風作品。月光下，男人思念逝去的女人。',
 '對荷蘭晚冬初春的自然景物的描寫，陰鬱冷冽的田野風光。',
 '雖然題為「燦爛的日子」， 但讓畫中的瓶花璨爛起來的 卻不是尋常可見的日光。',
