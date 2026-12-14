@@ -2,16 +2,17 @@
 import * as THREE from 'three';
 import {VRButton} from 'three/addons/webxr/VRButton.js';
 const exhibits=[
-{file:'paint001.jpg',name:'隆河上的星夜',artist:'文森・梵谷',year:'1888'},
-{file:'paint002.jpg',name:'印象・日出',artist:'克勞德・莫內',year:'1872'},
-{file:'paint003.jpg',name:'芭蕾舞排練',artist:'愛德加・竇加',year:'19 世紀'},
-{file:'paint004.jpg',name:'舞台上的芭蕾舞者',artist:'愛德加・竇加',year:'19 世紀'},
-{file:'paint005.jpg',name:'向日葵',artist:'文森・梵谷',year:'1888–1889'},
-{file:'paint006.jpg',name:'夜間咖啡館露台',artist:'文森・梵谷',year:'1888'},
-{file:'paint007.jpg',name:'睡蓮',artist:'克勞德・莫內',year:'約 1910 年代'},
-{file:'paint008.jpg',name:'拾穗',artist:'尚-法蘭索瓦・米勒',year:'1857'},
-{file:'paint009.jpg',name:'鳶尾花',artist:'文森・梵谷',year:'1889'},
-{file:'paint010.jpg',name:'大碗島的星期天下午',artist:'喬治・秀拉',year:'1884–1886'}];
+{file:'paint001.jpg',name:'待 Hold on to love',artist:'林春源',year:'2002'},
+{file:'paint002.jpg',name:'玫瑰月光 Moolight,rose,I remember you! ',artist:'林春源',year:'2003'},
+{file:'paint003.jpg',name:'孩童堤壩二月天',artist:'林春源',year:'2003'},
+{file:'paint004.jpg',name:'燦爛的日子 Brilliant days',artist:'林春源',year:'2004'},
+{file:'paint005.jpg',name:'月光下的影子 Moonlight Shadow',artist:'林春源',year:'2004'},
+{file:'paint006.jpg',name:'陰天下的電線杆 The electric pole in a cloudy day',artist:'林春源',year:'2005'},
+{file:'paint007.jpg',name:'月光交響曲Moon Light
+',artist:'林春源',year:'約 2006 年代'},
+{file:'paint008.jpg',name:'花園咖啡屋 Garden coffee shop',artist:'林春源',year:'2006'},
+{file:'paint009.jpg',name:'羅特-17美術館 Rotter-17 Museum',artist:'林春源',year:'2007'},
+{file:'paint010.jpg',name:'月下情侶 Lovers and the moon',artist:'林春源',year:'2008'}];
 // 修改以上展品清單與 paints/ 內的檔案即可換展。
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xd9d9d3);scene.fog=new THREE.Fog(0xd9d9d3,24,55);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
@@ -72,16 +73,17 @@ for(const x of [-11,-6,-1,4,9]){const lamp=new THREE.PointLight(0xfff5e4,2.2,6);
 const start=document.getElementById('start');start.onclick=()=>renderer.domElement.requestPointerLock?.();renderer.domElement.addEventListener('click',()=>{if(!renderer.xr.isPresenting)renderer.domElement.requestPointerLock?.()});let yaw=0,pitch=0;document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==renderer.domElement||renderer.xr.isPresenting)return;yaw-=e.movementX*.0023;pitch=Math.max(-1.25,Math.min(1.25,pitch-e.movementY*.0023));rig.rotation.y=yaw;camera.rotation.x=pitch});const keys={};addEventListener('keydown',e=>{keys[e.code]=true});addEventListener('keyup',e=>{keys[e.code]=false});
 // 作品介紹採用 3D 面板，Quest VR 與電腦皆可閱讀。
 const descriptions=[
-'梵谷以藍色夜空與河面燈影，呈現亞爾隆河畔的星光。',
-'莫內以鬆動筆觸描繪勒阿弗爾港的日出；畫名成為印象派名稱的來源。',
-'竇加長期觀察芭蕾舞者的排練、姿態與舞台後方的生活。',
-'竇加以舞台視角、燈光與動作瞬間捕捉舞者的姿態。',
-'梵谷以強烈的黃色與厚重筆觸，描繪充滿生命力的向日葵。',
-'梵谷運用黃與藍的對比，描繪夜晚露天咖啡館的溫暖光芒。',
-'莫內晚年反覆描繪吉維尼花園的睡蓮、水面與光線變化。',
-'米勒描繪田間拾穗的農婦，展現農村勞動的日常與尊嚴。',
-'梵谷以鮮明色彩與富節奏的線條，描繪鳶尾花的姿態。',
-'秀拉以點描技法組織光色，呈現塞納河畔公園的休閒景象。'];
+'家中小狗等待主人回家的視野。城鎮中所有的建築，街道、路樹 
+都是滿滿的愛，因為未來主人會從遠處出現回到牠身邊。',
+'這是一福典型林春源式的超現實主義畫風作品。月光下，男人思念逝去的女人。',
+'對荷蘭晚冬初春的自然景物的描寫，陰鬱冷冽的田野風光。',
+'雖然題為「燦爛的日子」， 但讓畫中的瓶花璨爛起來的 卻不是尋常可見的日光。',
+'西洋繪畫中慣常出現的桌上靜物主題， 在林春源式的超現實主義畫風下又締造豐富的意象。',
+'林春源作品中的色彩，除了紅色與藍、綠、灰色的主從對話關係外，黃色與白色則代表中立不介入任何對立關係。',
+'月光下的水瑭邊，娉婷的植物與皎潔月光似乎是一支編制完整的交響樂團與他們所演奏出的美妙音樂。',
+'前往多納部落(Kunadavan)進行創作取材時的意境速寫，魯凱族石板屋的建築，庭院中茂盛的自然植物，構成了畫家對理想家庭生活的想像。',
+'17號是畫家在鹿特丹住處的門牌號碼，畫家將自己的住家融合了現代建築語彙。',
+'每一幅林春源畫作中的月光，都代表 畫家心靈的寧靜洞見與關照，也構成畫作。'];
 function makeTextTexture(lines){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle='#f7f2e9';x.fillRect(0,0,1024,512);x.fillStyle='#302b27';x.textAlign='center';x.font='bold 55px sans-serif';x.fillText(lines[0],512,95);x.font='36px sans-serif';x.fillText(lines[1],512,162);x.font='32px sans-serif';const words=[...lines[2]];let row='',y=242;for(const ch of words){if(x.measureText(row+ch).width>880){x.fillText(row,512,y);y+=53;row=''}row+=ch}if(row)x.fillText(row,512,y);x.fillStyle='#886b3c';x.font='30px sans-serif';x.fillText('按扳機或滑鼠點選關閉  ·  CLOSE',512,455);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function closeDetail(){if(!detailPanel)return;scene.remove(detailPanel);detailPanel.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.userData?.detailText){o.material.map.dispose();o.material.dispose()}});detailPanel=null;activeExhibit=null}
 function showDetail(i){if(activeExhibit===i){closeDetail();return}closeDetail();activeExhibit=i;const e=exhibits[i];const g=new THREE.Group();detailPanel=g;scene.add(g);const head=new THREE.Vector3();camera.getWorldPosition(head);const facing=new THREE.Vector3();camera.getWorldDirection(facing);facing.y=0;if(facing.lengthSq()<.01)facing.set(0,0,-1);facing.normalize();g.position.copy(head).addScaledVector(facing,2.25);g.position.y=head.y-.08;g.lookAt(head.x,g.position.y,head.z);const bg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.5),new THREE.MeshBasicMaterial({color:0x191b20,side:THREE.DoubleSide,depthTest:false}));bg.renderOrder=20;g.add(bg);const art=clickable.find(o=>o.userData.exhibitIndex===i&&o.geometry.parameters.width===2.35);if(art?.material.map){const img=art.material.map.image;const ratio=img.width/img.height;const w=Math.min(1.75,2.15*ratio),h=w/ratio;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:art.material.map,side:THREE.DoubleSide,depthTest:false,toneMapped:false}));mesh.position.set(-.86,0,.02);mesh.renderOrder=21;g.add(mesh)}const tx=makeTextTexture([e.name,e.artist+' · '+e.year,descriptions[i]]);const m=new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide,transparent:false,depthTest:false});m.userData.detailText=true;const info=new THREE.Mesh(new THREE.PlaneGeometry(1.65,1.0),m);info.position.set(.87,0,.025);info.renderOrder=22;g.add(info)}
