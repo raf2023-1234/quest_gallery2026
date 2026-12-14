@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>寂靜下的鹿特丹｜林春源 VR 虛擬畫廊</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#101820;font-family:system-ui,'Microsoft JhengHei',sans-serif;color:#fff}canvas{display:block}#hud{position:absolute;left:18px;top:18px;background:#10202bd9;border:1px solid #ffffff33;border-radius:14px;padding:15px 19px;max-width:340px;pointer-events:none;line-height:1.7}#hud strong{font-size:20px;letter-spacing:2px}#hud small{color:#d8d4c7}#start{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);border:1px solid #e7d5ad;background:#162b35ee;color:white;padding:12px 24px;border-radius:30px;cursor:pointer;font-size:15px}#hint{position:absolute;right:18px;bottom:18px;font-size:12px;color:#e5e2d8;background:#12232cb8;padding:10px;border-radius:8px}body.vr #hud,body.vr #start,body.vr #hint{display:none}@media(max-width:600px){#hud{font-size:12px;max-width:260px}#hud strong{font-size:16px}#hint{display:none}}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script></head><body><div id="hud"><strong>寂靜下的鹿特丹</strong><div>林春源老師｜十件經典作品</div><small>電腦：點擊「開始漫遊」，W A S D 移動，滑鼠轉向，Esc 解除滑鼠。<br>Quest 3：按「ENTER VR」，右搖桿轉向；右手扳機點選畫作放大介紹；左手控制器功能已停用。</small></div><button id="start">開始漫遊 · 點擊鎖定滑鼠</button><div id="hint">作品圖檔：paints/　｜　WebXR 需 HTTPS</div><script type="module">
+import * as THREE from 'three';
+import {VRButton} from 'three/addons/webxr/VRButton.js';
+const exhibits=[
+{file:'paint001.jpg',name:'待 Hold on to love',artist:'林春源',year:'2002'},
+{file:'paint002.jpg',name:'玫瑰月光 Moolight,rose,I remember you! ',artist:'林春源',year:'2003'},
+{file:'paint003.jpg',name:'孩童堤壩二月天',artist:'林春源',year:'2003'},
+{file:'paint004.jpg',name:'燦爛的日子 Brilliant days',artist:'林春源',year:'2004'},
+{file:'paint005.jpg',name:'月光下的影子 Moonlight Shadow',artist:'林春源',year:'2004'},
+{file:'paint006.jpg',name:'陰天下的電線杆 The electric pole in a cloudy day',artist:'林春源',year:'2005'},
+{file:'paint007.jpg',name:'月光交響曲 Moon Light',artist:'林春源',year:'約 2006 年代'},
+{file:'paint008.jpg',name:'花園咖啡屋 Garden coffee shop',artist:'林春源',year:'2006'},
+{file:'paint009.jpg',name:'羅特-17美術館 Rotter-17 Museum',artist:'林春源',year:'2007'},
+{file:'paint010.jpg',name:'月下情侶 Lovers and the moon',artist:'林春源',year:'2008'}];
+// 修改以上展品清單與 paints/ 內的檔案即可換展。
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xd9d9d3);scene.fog=new THREE.Fog(0xd9d9d3,24,55);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.05,100);const rig=new THREE.Group();rig.position.set(0,0,0);rig.add(camera);camera.position.set(0,1.65,2);scene.add(rig);
+const ambient=new THREE.HemisphereLight(0xffffff,0xb3a48d,2.05);scene.add(ambient);
+const mat=(c,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});const wallMat=mat(0xeceae3),floorMat=mat(0x92745a,.72),gold=mat(0x94713b,.27,.75),dark=mat(0x252321,.5),white=mat(0xf4f1e9);
+function block(w,h,d,x,y,z,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=true;scene.add(o);return o}
+block(28,.22,13,0,-.13,0,floorMat);block(28,.3,13,0,4.35,0,white);block(28,4.25,.28,0,2.12,-6.5,wallMat);block(28,4.25,.28,0,2.12,6.5,wallMat);block(.3,4.25,13,-14,2.12,0,wallMat);block(.3,4.25,13,14,2.12,0,wallMat);
+// 牆面線腳與木地板拼縫
+for(const z of [-6.32,6.32]){block(28,.14,.09,0,.17,z,white);block(28,.08,.1,0,3.96,z,white)}
+for(let x=-13.5;x<14;x+=.8){let line=block(.012,.006,12.65,x,.001,0,mat(0x604a39));line.castShadow=false}
+for(let z=-6;z<6;z+=1.35){let line=block(27.8,.006,.012,0,.002,z,mat(0x604a39));line.castShadow=false}
+// 牆面畫框：畫面材質、雙層畫框、燈光、標牌
+const loader=new THREE.TextureLoader();const frameGroups=[];const clickable=[];let activeExhibit=null;let detailPanel=null;
+const imageStatus=document.createElement('div');imageStatus.style.cssText='position:absolute;left:18px;bottom:16px;background:#10202bd9;color:white;padding:8px 12px;border-radius:8px;font-size:12px;z-index:3';imageStatus.textContent='畫作載入中…';document.body.appendChild(imageStatus);let loadedCount=0;function doneLoading(){loadedCount++;imageStatus.textContent=`畫作已載入 ${loadedCount}/10`;if(loadedCount===10)setTimeout(()=>imageStatus.remove(),5000)}
+
+function plaque(text){const c=document.createElement('canvas');c.width=1024;c.height=256;let ctx=c.getContext('2d');ctx.fillStyle='#f1eee7';ctx.fillRect(0,0,1024,256);ctx.fillStyle='#343331';ctx.textAlign='center';ctx.font='bold 47px sans-serif';ctx.fillText(text.name,512,82);ctx.font='33px sans-serif';ctx.fillText(`${text.artist}  ·  ${text.year}`,512,153);ctx.fillStyle='#8b7455';ctx.fillRect(330,187,364,3);let t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})}
+function addPainting(e,i){const side=i<5?-1:1;const slot=i%5;const x=-10.9+slot*5.45;const z=side*6.27;const group=new THREE.Group();group.position.set(x,2.22,z);group.rotation.y=side===-1?0:Math.PI;scene.add(group);frameGroups.push(group);
+
+const backing=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.35,.105),dark);backing.position.z=.075;group.add(backing);
+const rim=new THREE.Mesh(new THREE.BoxGeometry(2.54,2.29,.105),gold);rim.position.z=.145;group.add(rim);
+const inset=new THREE.Mesh(new THREE.BoxGeometry(2.43,2.18,.05),mat(0xd6b987,.55));inset.position.z=.205;group.add(inset);
+const canvas=new THREE.Mesh(new THREE.PlaneGeometry(2.35,2.1),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false,depthWrite:false}));canvas.position.z=.236;group.add(canvas);canvas.userData.exhibitIndex=i;clickable.push(canvas);
+function setArtwork(img){const aspect=img.naturalWidth/img.naturalHeight;let h=2.12,w=h*aspect;if(w>3.35){w=3.35;h=w/aspect}if(h>2.35){h=2.35;w=h*aspect}backing.scale.set((w+.23)/2.6,(h+.23)/2.35,1);rim.scale.set((w+.17)/2.54,(h+.17)/2.29,1);inset.scale.set((w+.065)/2.43,(h+.065)/2.18,1);canvas.scale.set(w/2.35,h/2.1,1);const c=document.createElement('canvas');const max=2048;const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));const cx=c.getContext('2d',{alpha:false});cx.drawImage(img,0,0,c.width,c.height);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());canvas.material.map=tex;canvas.material.needsUpdate=true;canvas.renderOrder=5;doneLoading()}
+const img=new Image();img.onload=()=>setArtwork(img);img.onerror=()=>{console.error('畫作載入失敗:',e.file);imageStatus.textContent='無法載入 '+e.file+'，請檢查 paints 資料夾與 GitHub 大小寫';};img.src='./paints/'+e.file+'?v=4';
+const label=new THREE.Mesh(new THREE.PlaneGeometry(2.55,.64),plaque(e));label.userData.exhibitIndex=i;clickable.push(label);label.position.set(0,-1.55,.29);group.add(label);
+const spot=new THREE.SpotLight(0xffe6b8,43,8,Math.PI/7,.65,1.35);spot.position.set(x,3.85,side*4.8);spot.target.position.set(x,2.2,side*6.3);scene.add(spot,spot.target);
+const fixture=block(.4,.16,.34,x,4.08,side*5.55,dark);const light=new THREE.Mesh(new THREE.CylinderGeometry(.095,.13,.11,16),mat(0xffe6b1,.4));light.position.set(x,3.98,side*5.55);scene.add(light);
+}
+exhibits.forEach(addPainting);
+// 中央長椅
+for(const x of [-5.5,5.5]){block(2.8,.16,.8,x,.53,0,mat(0x735741,.5));for(const dx of [-1.13,1.13])for(const dz of [-.25,.25])block(.13,.5,.13,x+dx,.25,dz,dark)}
+// 展場盡頭主視覺：設置於右側端牆，不遮蓋十幅作品。
+// 直接從 paints/main.jpg 載入，日後可替換同名圖片。
+const posterGroup=new THREE.Group();
+posterGroup.position.set(13.79,2.15,0);
+posterGroup.rotation.y=-Math.PI/2;
+scene.add(posterGroup);
+const posterFrame=new THREE.Mesh(new THREE.BoxGeometry(7.7,4.08,.085),gold);
+posterFrame.position.z=.02;posterGroup.add(posterFrame);
+const posterInset=new THREE.Mesh(new THREE.BoxGeometry(7.56,3.94,.06),dark);
+posterInset.position.z=.085;posterGroup.add(posterInset);
+const posterCanvas=new THREE.Mesh(new THREE.PlaneGeometry(7.44,3.82),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false}));
+posterCanvas.position.z=.126;posterGroup.add(posterCanvas);
+const posterImage=new Image();
+posterImage.onload=()=>{
+ const aspect=posterImage.naturalWidth/posterImage.naturalHeight;
+ let w=7.44,h=w/aspect;if(h>3.82){h=3.82;w=h*aspect}
+ posterCanvas.scale.set(w/7.44,h/3.82,1);
+ // Fit both frame layers to the actual artwork, retaining only a narrow gold rim.
+ posterFrame.scale.set((w+.10)/7.7,(h+.10)/4.08,1);
+ posterInset.scale.set(w/7.56,h/3.94,1);
+ const texture=new THREE.Texture(posterImage);texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
+ posterCanvas.material.map=texture;posterCanvas.material.needsUpdate=true;
+};
+posterImage.onerror=()=>console.warn('無法載入主視覺 paints/main.jpg');
+posterImage.src='./paints/main.jpg?v='+Date.now();
+const posterSpot=new THREE.SpotLight(0xffedce,55,12,Math.PI/5,.75,1.3);
+posterSpot.position.set(10.7,4.05,0);posterSpot.target.position.set(13.8,2.1,0);scene.add(posterSpot,posterSpot.target);
+for(const x of [-11,-6,-1,4,9]){const lamp=new THREE.PointLight(0xfff5e4,2.2,6);lamp.position.set(x,4.02,0);scene.add(lamp)}
+const start=document.getElementById('start');start.onclick=()=>renderer.domElement.requestPointerLock?.();renderer.domElement.addEventListener('click',()=>{if(!renderer.xr.isPresenting)renderer.domElement.requestPointerLock?.()});let yaw=0,pitch=0;document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==renderer.domElement||renderer.xr.isPresenting)return;yaw-=e.movementX*.0023;pitch=Math.max(-1.25,Math.min(1.25,pitch-e.movementY*.0023));rig.rotation.y=yaw;camera.rotation.x=pitch});const keys={};addEventListener('keydown',e=>{keys[e.code]=true});addEventListener('keyup',e=>{keys[e.code]=false});
+// 作品介紹採用 3D 面板，Quest VR 與電腦皆可閱讀。
+const descriptions=[
+'家中小狗等待主人回家的視野。城鎮中所有的建築，街道、路樹都是滿滿的愛，因為未來主人會從遠處出現回到牠身邊。',
+'這是一福典型林春源式的超現實主義畫風作品。月光下，男人思念逝去的女人。',
+'對荷蘭晚冬初春的自然景物的描寫，陰鬱冷冽的田野風光。',
+'雖然題為「燦爛的日子」， 但讓畫中的瓶花璨爛起來的 卻不是尋常可見的日光。',
+'西洋繪畫中慣常出現的桌上靜物主題， 在林春源式的超現實主義畫風下又締造豐富的意象。',
+'林春源作品中的色彩，除了紅色與藍、綠、灰色的主從對話關係外，黃色與白色則代表中立不介入任何對立關係。',
+'月光下的水瑭邊，娉婷的植物與皎潔月光似乎是一支編制完整的交響樂團與他們所演奏出的美妙音樂。',
+'前往多納部落(Kunadavan)進行創作取材時的意境速寫，魯凱族石板屋的建築，庭院中茂盛的自然植物，構成了畫家對理想家庭生活的想像。',
+'17號是畫家在鹿特丹住處的門牌號碼，畫家將自己的住家融合了現代建築語彙。',
+'每一幅林春源畫作中的月光，都代表 畫家心靈的寧靜洞見與關照，也構成畫作。'];
+function makeTextTexture(lines){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle='#f7f2e9';x.fillRect(0,0,1024,512);x.fillStyle='#302b27';x.textAlign='center';x.font='bold 55px sans-serif';x.fillText(lines[0],512,95);x.font='36px sans-serif';x.fillText(lines[1],512,162);x.font='32px sans-serif';const words=[...lines[2]];let row='',y=242;for(const ch of words){if(x.measureText(row+ch).width>880){x.fillText(row,512,y);y+=53;row=''}row+=ch}if(row)x.fillText(row,512,y);x.fillStyle='#886b3c';x.font='30px sans-serif';x.fillText('按扳機或滑鼠點選關閉  ·  CLOSE',512,455);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function closeDetail(){if(!detailPanel)return;scene.remove(detailPanel);detailPanel.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.userData?.detailText){o.material.map.dispose();o.material.dispose()}});detailPanel=null;activeExhibit=null}
+function showDetail(i){if(activeExhibit===i){closeDetail();return}closeDetail();activeExhibit=i;const e=exhibits[i];const g=new THREE.Group();detailPanel=g;scene.add(g);const head=new THREE.Vector3();camera.getWorldPosition(head);const facing=new THREE.Vector3();camera.getWorldDirection(facing);facing.y=0;if(facing.lengthSq()<.01)facing.set(0,0,-1);facing.normalize();g.position.copy(head).addScaledVector(facing,2.25);g.position.y=head.y-.08;g.lookAt(head.x,g.position.y,head.z);const bg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.5),new THREE.MeshBasicMaterial({color:0x191b20,side:THREE.DoubleSide,depthTest:false}));bg.renderOrder=20;g.add(bg);const art=clickable.find(o=>o.userData.exhibitIndex===i&&o.geometry.parameters.width===2.35);if(art?.material.map){const img=art.material.map.image;const ratio=img.width/img.height;const w=Math.min(1.75,2.15*ratio),h=w/ratio;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:art.material.map,side:THREE.DoubleSide,depthTest:false,toneMapped:false}));mesh.position.set(-.86,0,.02);mesh.renderOrder=21;g.add(mesh)}const tx=makeTextTexture([e.name,e.artist+' · '+e.year,descriptions[i]]);const m=new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide,transparent:false,depthTest:false});m.userData.detailText=true;const info=new THREE.Mesh(new THREE.PlaneGeometry(1.65,1.0),m);info.position.set(.87,0,.025);info.renderOrder=22;g.add(info)}
+const controllers=[renderer.xr.getController(0),renderer.xr.getController(1)];const raycaster=new THREE.Raycaster();const tempMatrix=new THREE.Matrix4();const rays=[];
+function setRayFromController(ctrl){ctrl.updateWorldMatrix(true,false);tempMatrix.identity().extractRotation(ctrl.matrixWorld);raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMatrix).normalize()}
+function trigger(ctrl){setRayFromController(ctrl);if(detailPanel){closeDetail();return}const intersections=raycaster.intersectObjects(clickable,false);if(intersections.length){showDetail(intersections[0].object.userData.exhibitIndex);return}/* 地板瞬移暫時停用，避免與搖桿/扳機輸入衝突。 */ }
+controllers.forEach((ctrl,index)=>{rig.add(ctrl);const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-6)]),new THREE.LineBasicMaterial({color:0xc8aa6b,transparent:true,opacity:.75}));ctrl.add(line);line.visible=false;ctrl.addEventListener('connected',event=>{line.visible=event.data?.handedness==='right'});ctrl.addEventListener('disconnected',()=>{line.visible=false});rays.push(line);ctrl.addEventListener('selectstart',(event)=>{if(event.data?.handedness==='right')trigger(ctrl)})});
+renderer.domElement.addEventListener('pointerdown',event=>{if(renderer.xr.isPresenting)return;if(document.pointerLockElement===renderer.domElement){const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(clickable,false);if(detailPanel)closeDetail();else if(hits.length)showDetail(hits[0].object.userData.exhibitIndex)}});
+renderer.xr.addEventListener('sessionstart',()=>{document.body.classList.add('vr');camera.rotation.x=0});renderer.xr.addEventListener('sessionend',()=>document.body.classList.remove('vr'));
+// 僅保留右手搖桿轉向；不讀取左手搖桿，也不監聽左手按鍵。
+const clock=new THREE.Clock();let turnLatch=false;
+function readRightStick(gp){
+ if(!gp)return 0;
+ const a=gp.axes||[];
+ return Number(a.length>=4?a[2]:a[0])||0;
+}
+function loop(){
+ const dt=Math.min(clock.getDelta(),.04);
+ if(!renderer.xr.isPresenting){
+   const speed=(keys.ShiftLeft?5.5:2.6)*dt;
+   let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0),mz=(keys.KeyS?1:0)-(keys.KeyW?1:0);
+   if(mx||mz){let len=Math.hypot(mx,mz);mx/=len;mz/=len;rig.position.x+=(mx*Math.cos(yaw)+mz*Math.sin(yaw))*speed;rig.position.z+=(-mx*Math.sin(yaw)+mz*Math.cos(yaw))*speed}
+
+ }else{
+   const session=renderer.xr.getSession();let turn=0;
+   if(session){for(const source of session.inputSources){
+     if(source.handedness==='right')turn=readRightStick(source.gamepad);
+   }}
+   if(Math.abs(turn)>.72&&!turnLatch){rig.rotation.y-=Math.sign(turn)*Math.PI/6;turnLatch=true}
+   else if(Math.abs(turn)<.28)turnLatch=false;
+
+ }
+ rig.position.x=THREE.MathUtils.clamp(rig.position.x,-12.8,12.8);
+ rig.position.z=THREE.MathUtils.clamp(rig.position.z,-5.4,5.4);
+ renderer.render(scene,camera);
+}
+renderer.setAnimationLoop(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const vr=VRButton.createButton(renderer);document.body.appendChild(vr);vr.style.bottom='86px';vr.style.background='#203b43';vr.style.border='1px solid #d9c395';vr.style.borderRadius='24px';
+</script></body></html>
